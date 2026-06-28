@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#f0f4f9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#050b14" media="(prefers-color-scheme: dark)">
+    <title>StatusBus Pro — Gestão de Oficina</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght=700;900&family=Inter:wght=400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ==================== TEMA CLARO (PADRÃO) ==================== */
+        :root {
+            --bg-deep: #f0f4f9;
+            --gradient-top: #e2eaf4;
+            --panel-bg: rgba(255, 255, 255, 0.7);
+            --panel-border: #cbd5e1;
+            --panel-glass-gradient: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(241, 245, 249, 0.8));
+            --panel-glass-border: rgba(148, 163, 184, 0.4);
+            --cyan-glow: #0099aa;
+            --cyan-dark: rgba(0, 153, 170, 0.1);
+            --orange-accent: #e66a15;
+            --orange-dark: rgba(230, 106, 21, 0.1);
+            --green-accent: #16a34a;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --input-bg: rgba(255, 255, 255, 0.8);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --red-urgent: #dc2626;
+            --blue-film: #2563eb;
+            --blue-film-dark: rgba(37, 99, 235, 0.1);
+            --grid-bg: rgba(255, 255, 255, 0.5);
+            --grid-border: rgba(148, 163, 184, 0.5);
+            --dot-color: rgba(0, 0, 0, 0.04);
+            --card-item-bg: rgba(255, 255, 255, 0.8);
+            --card-expanded-bg: rgba(255, 255, 255, 0.95);
+            --urgent-card-bg: linear-gradient(145deg, rgba(254, 242, 242, 0.9), rgba(254, 226, 226, 0.9));
+            --shadow-intensity: rgba(0, 0, 0, 0.08);
+            --text-shadow-header: rgba(0, 0, 0, 0.1);
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            --color-scheme: light;
+        }
+
+        /* ==================== TEMA ESCURO (AUTOMÁTICO) ==================== */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-deep: #050b14;
+                --gradient-top: #0f1c30;
+                --panel-bg: rgba(22, 28, 45, 0.6);
+                --panel-border: rgba(42, 59, 92, 0.6);
+                --panel-glass-gradient: linear-gradient(145deg, rgba(30, 40, 55, 0.65), rgba(15, 20, 30, 0.75));
+                --panel-glass-border: rgba(74, 85, 104, 0.5);
+                --cyan-glow: #00e5ff;
+                --cyan-dark: rgba(0, 229, 255, 0.15);
+                --orange-accent: #ff8c42;
+                --orange-dark: rgba(255, 140, 66, 0.15);
+                --green-accent: #2dc96e;
+                --text-main: #e2e8f0;
+                --text-muted: #94a3b8;
+                --input-bg: rgba(10, 15, 26, 0.6);
+                --red-urgent: #ff4d4d;
+                --blue-film: #0077ff;
+                --blue-film-dark: rgba(0, 119, 255, 0.15);
+                --grid-bg: rgba(10, 15, 25, 0.3);
+                --grid-border: rgba(42, 59, 92, 0.5);
+                --dot-color: rgba(255, 255, 255, 0.05);
+                --card-item-bg: rgba(15, 25, 35, 0.6);
+                --card-expanded-bg: rgba(20, 32, 52, 0.95);
+                --urgent-card-bg: linear-gradient(145deg, rgba(45, 15, 15, 0.8), rgba(15, 8, 8, 0.9));
+                --shadow-intensity: rgba(0, 0, 0, 0.5);
+                --text-shadow-header: rgba(255, 255, 255, 0.3);
+                --modal-overlay: rgba(0, 0, 0, 0.7);
+                --color-scheme: dark;
+            }
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at top center, var(--gradient-top) 0%, var(--bg-deep) 100%);
+            min-height: 100vh;
+            color: var(--text-main);
+            /* Espaçamento extra inferior para SafeArea de iPhones */
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body.lock-scroll {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* --- HEADER --- */
+        .header-nav {
+            text-align: center;
+            /* Espaçamento extra superior para SafeArea (Notch/Dynamic Island) */
+            padding: calc(25px + env(safe-area-inset-top)) 20px 15px;
+        }
+
+        .header-nav h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            text-shadow: 0 0 15px var(--text-shadow-header);
+            margin-bottom: 4px;
+        }
+
+        .header-nav h1 span {
+            color: var(--orange-accent);
+            text-shadow: 0 0 15px var(--orange-dark);
+        }
+
+        .header-nav p {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: var(--cyan-glow);
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* --- NAVEGAÇÃO POR ABAS --- */
+        .main-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-button {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            padding: 15px 10px;
+            color: var(--text-muted);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px var(--shadow-intensity);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .tab-button:hover {
+            color: var(--text-main);
+            border-color: var(--cyan-glow);
+        }
+
+        .tab-button.active {
+            color: var(--cyan-glow);
+            border-color: var(--cyan-glow);
+            background: var(--panel-glass-gradient);
+            box-shadow: 0 0 15px var(--cyan-dark), inset 0 0 10px var(--cyan-dark);
+        }
+
+        /* --- SEÇÕES --- */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        #tab-registros.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- METRICS INTERNAS --- */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mini-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .mini-card label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .mini-card b {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .mini-card.oficina-filter b { color: var(--orange-accent); }
+        .mini-card.prontos-filter b { color: var(--green-accent); }
+
+        .mini-card.active {
+            border-color: var(--cyan-glow);
+            box-shadow: inset 0 0 10px var(--cyan-dark);
+            color: var(--text-main);
+        }
+
+        /* --- COMPONENTES DE FORMULÁRIO / PAINÉIS (COM BLUR) --- */
+        .glass-panel {
+            background: var(--panel-glass-gradient); 
+            border: 1px solid var(--panel-glass-border);
+            border-radius: var(--radius-lg); 
+            padding: 22px; 
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 10px 30px var(--shadow-intensity);
+            margin-bottom: 20px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        
+        .glass-panel label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+        .input-group { margin-bottom: 16px; position: relative; }
+        
+        .search-wrapper { position: relative; margin-bottom: 20px; }
+        #searchCar {
+            width: 100%; background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-main);
+            padding: 15px 20px 15px 45px; border-radius: 30px; font-size: 15px; outline: none; transition: var(--transition);
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        }
+        #searchCar::placeholder { color: var(--text-muted); }
+        #searchCar:focus { border-color: var(--cyan-glow); box-shadow: 0 0 15px var(--cyan-dark); }
+        
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); opacity: 0.7; width: 18px; height: 18px; color: var(--text-muted); }
+
+        .glass-panel input[type="text"], .glass-panel textarea {
+            width: 100%; background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-main);
+            border-radius: var(--radius-md); padding: 14px; font-size: 14px; outline: none; font-family: inherit; transition: var(--transition); box-shadow: inset 0 2px 5px var(--shadow-intensity);
+        }
+        .glass-panel input[type="text"]:focus, .glass-panel textarea:focus { border-color: var(--cyan-glow); box-shadow: 0 0 10px var(--cyan-dark); }
+
+        .search-car-container { display: flex; gap: 8px; }
+        
+        .btn-grid-select {
+            background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--cyan-glow);
+            border-radius: var(--radius-md); padding: 0 14px; cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-grid-select:hover { background: var(--cyan-dark); border-color: var(--cyan-glow); box-shadow: 0 0 10px var(--cyan-glow); }
+
+        .custom-suggestions {
+            position: absolute; top: 100%; left: 0; width: calc(100% - 52px); background: var(--card-expanded-bg);
+            border: 1px solid var(--cyan-glow); border-radius: var(--radius-md); max-height: 200px;
+            overflow-y: auto; z-index: 1000; display: none; box-shadow: 0 10px 25px var(--shadow-intensity); margin-top: 5px;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .suggestion-item { padding: 12px 14px; cursor: pointer; color: var(--text-main); border-bottom: 1px solid var(--panel-border); font-weight: 600; }
+        .suggestion-item:hover { background: var(--cyan-dark); color: var(--cyan-glow); }
+
+        /* --- BOTÕES DE PRIORIDADE EM SELETOR GRADE --- */
+        .priority-selector-grid { display: flex; gap: 12px; width: 100%; }
+        .priority-btn-label { flex: 1; position: relative; cursor: pointer; }
+        .priority-btn-label input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+        
+        .priority-custom-btn {
+            display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+            background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-muted);
+            padding: 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px; transition: var(--transition); box-shadow: 0 4px 10px var(--shadow-intensity);
+        }
+        .priority-custom-btn svg { display: none; width: 16px; height: 16px; }
+
+        .priority-btn-label input[value="Normal"]:checked + .priority-custom-btn { border-color: var(--cyan-glow); color: var(--cyan-glow); background: var(--cyan-dark); box-shadow: 0 0 12px var(--cyan-dark); }
+        .priority-btn-label input[value="Urgente"]:checked + .priority-custom-btn { border-color: var(--red-urgent); color: var(--red-urgent); background: rgba(220, 38, 38, 0.12); box-shadow: 0 0 12px rgba(220, 38, 38, 0.25); }
+        .priority-btn-label input[value="Urgente"]:checked + .priority-custom-btn svg { display: block; }
+        .priority-btn-label:active .priority-custom-btn { transform: scale(0.97); }
+
+        /* --- BOTÕES --- */
+        .btn-modern {
+            background: var(--panel-glass-gradient); color: var(--text-main); border: 1px solid var(--orange-accent);
+            border-radius: var(--radius-md); padding: 16px; font-weight: 700; font-size: 15px; cursor: pointer; transition: var(--transition);
+            width: 100%; margin-top: 10px; box-shadow: 0 5px 15px var(--shadow-intensity); text-transform: uppercase; letter-spacing: 1px; position: relative; overflow: hidden;
+        }
+        .btn-modern::after { content: ''; position: absolute; bottom: 0; left: 10%; width: 80%; height: 2px; background: var(--orange-accent); box-shadow: 0 0 10px var(--orange-accent); }
+        .btn-modern:active { transform: scale(0.98); }
+
+        .btn-ocorrencia {
+            background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-main);
+            padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex: 1; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-ocorrencia.film { border-color: var(--cyan-glow); color: var(--cyan-glow); }
+        .btn-ocorrencia.film:hover { background: var(--cyan-dark); }
+        .btn-ocorrencia.trans { border-color: var(--orange-accent); color: var(--orange-accent); }
+        .btn-ocorrencia.trans:hover { background: var(--orange-dark); }
+
+        .oco-label { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--input-bg); border: 1px solid var(--panel-border); border-radius: 8px; cursor: pointer; transition: var(--transition); }
+        .oco-label:hover { background: var(--panel-border); }
+        .oco-checkbox { width: 18px; height: 18px; accent-color: var(--cyan-glow); cursor: pointer; }
+
+        .btn-restore-file {
+            width: 100%; background: transparent; border: 1px solid var(--cyan-glow); color: var(--cyan-glow); border-radius: var(--radius-md);
+            padding: 14px; font-size: 14px; font-weight: 700; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase; box-shadow: 0 4px 10px var(--shadow-intensity);
+        }
+        .btn-restore-file:hover { background: var(--cyan-dark); box-shadow: 0 0 15px var(--cyan-dark); }
+        .btn-restore-file svg { width: 18px; height: 18px; }
+
+        /* --- FUNDO DESFOCADO PARA O MODO FLUTUANTE --- */
+        .card-backdrop {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--modal-overlay); 
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 1500; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .card-backdrop.active {
+            opacity: 1; pointer-events: auto;
+        }
+
+        /* --- LISTA DE REGISTROS EM GRADE INTERATIVA --- */
+        .records-grid-container {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 6px;
+            max-height: calc(100vh - 290px); overflow-y: auto; border-radius: var(--radius-md); background: var(--grid-bg); border: 1px dashed var(--grid-border);
+        }
+
+        .records-grid-container::-webkit-scrollbar { width: 6px; }
+        .records-grid-container::-webkit-scrollbar-track { background: transparent; border-radius: 10px; }
+        .records-grid-container::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
+        .records-grid-container::-webkit-scrollbar-thumb:hover { background: var(--cyan-glow); }
+        
+        .list-item-card {
+            background: var(--card-item-bg); border: 1px solid var(--panel-border); border-radius: var(--radius-md); overflow: hidden;
+            transition: var(--transition); display: flex; flex-direction: column; grid-column: span 1; height: fit-content; box-shadow: 0 4px 10px var(--shadow-intensity);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transform-origin: center top; 
+        }
+
+        /* --- CARD NO MODO FLUTUANTE (SOBREPOSTO) --- */
+        .list-item-card.expanded { 
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) !important;
+            width: 90%; max-width: 400px; 
+            max-height: 80vh; overflow-y: auto;
+            border-color: var(--cyan-glow); 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 20px var(--cyan-dark); 
+            background: var(--card-expanded-bg); 
+            z-index: 1600;
+            margin: 0;
+            animation: popUpFloating 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; 
+        }
+
+        @keyframes popUpFloating {
+            0% { opacity: 0; transform: translate(-50%, -45%) scale(0.9); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .card-trigger-btn {
+            width: 100%; background: transparent; border: none; padding: 16px 12px; color: var(--text-main); text-align: center; cursor: pointer;
+            font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: var(--transition);
+        }
+
+        .list-item-card.pending-item { border-color: var(--orange-accent); }
+        .list-item-card.pending-item .card-trigger-btn { color: var(--orange-accent); }
+        .list-item-card.completed-item { border-color: var(--green-accent); }
+        .list-item-card.completed-item .card-trigger-btn { color: var(--green-accent); }
+        .list-item-card.completed-item.completed-film { border-color: var(--blue-film); }
+        .list-item-card.completed-item.completed-film .card-trigger-btn { color: var(--blue-film); }
+        .list-item-card.completed-item.completed-film .card-trigger-btn .mini-badge { background: var(--blue-film-dark); color: var(--blue-film); }
+        .list-item-card.completed-item.completed-trans { border-color: var(--orange-accent); }
+        .list-item-card.completed-item.completed-trans .card-trigger-btn { color: var(--orange-accent); }
+        .list-item-card.completed-item.completed-trans .card-trigger-btn .mini-badge { background: var(--orange-dark); color: var(--orange-accent); }
+
+        .list-item-card.urgent-item { border-color: var(--red-urgent); background: var(--urgent-card-bg); animation: pulseUrgent 2s infinite alternate; }
+        .list-item-card.urgent-item .card-trigger-btn { color: var(--red-urgent); text-shadow: 0 0 8px rgba(220,38,38,0.2); }
+
+        @keyframes pulseUrgent { 0% { box-shadow: 0 0 8px rgba(220, 38, 38, 0.1); } 100% { box-shadow: 0 0 18px rgba(220, 38, 38, 0.25); } }
+
+        .card-trigger-btn .mini-badge {
+            display: inline-flex; align-items: center; gap: 4px; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700;
+            padding: 2px 8px; border-radius: 10px; background: var(--panel-border); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .card-trigger-btn .mini-badge svg { width: 10px; height: 10px; fill: currentColor; }
+        .list-item-card.urgent-item .card-trigger-btn .mini-badge { background: rgba(220, 38, 38, 0.15); color: var(--red-urgent); }
+        .list-item-card.completed-item .card-trigger-btn .mini-badge { background: rgba(22, 163, 74, 0.15); color: var(--green-accent); }
+
+        /* --- CONTEÚDO INTERNO --- */
+        .card-body-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                        opacity 0.3s ease-out, 
+                        padding 0.3s ease-out,
+                        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 0 14px;
+            opacity: 0;
+            transform: scale(0.95) translateY(-15px);
+            border-top: 1px solid transparent;
+        }
+
+        .list-item-card.expanded .card-body-content {
+            max-height: none; /* Permite crescer livremente no modal */
+            padding: 16px;
+            opacity: 1;
+            transform: scale(1) translateY(0); 
+            border-top: 1px solid var(--panel-border);
+        }
+
+        .card-details-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+        .card-defect-box { font-size: 14px; color: var(--text-main); background: var(--input-bg); padding: 10px; border-radius: 6px; margin-bottom: 10px; line-height: 1.4; white-space: pre-line; border-left: 3px solid var(--cyan-glow); }
+        .list-item-card.urgent-item .card-defect-box { border-left-color: var(--red-urgent); }
+        .list-item-card.completed-item.completed-film .card-defect-box { border-left-color: var(--blue-film); }
+        .list-item-card.completed-item.completed-trans .card-defect-box { border-left-color: var(--orange-accent); }
+
+        .service-done { background: rgba(22, 163, 74, 0.08); border-left: 3px solid var(--green-accent); padding: 10px; font-size: 13px; color: var(--green-accent); border-radius: 4px; margin: 10px 0 0 0; }
+        .list-item-card.completed-item.completed-film .service-done { background: var(--blue-film-dark); border-left-color: var(--blue-film); color: var(--blue-film); }
+        .list-item-card.completed-item.completed-trans .service-done { background: var(--orange-dark); border-left-color: var(--orange-accent); color: var(--orange-accent); }
+
+        .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+        .act-btn { background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-muted); padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: var(--transition); }
+        .act-btn:hover { background: var(--panel-border); color: var(--text-main); }
+        .act-btn.finish { border-color: var(--cyan-glow); color: var(--cyan-glow); }
+        .act-btn.finish:hover { background: var(--cyan-dark); }
+        .act-btn.del { border-color: var(--red-urgent); color: var(--red-urgent); }
+        .act-btn.del:hover { background: rgba(220, 38, 38, 0.1); }
+
+        /* --- MODAIS --- */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%;
+            background: var(--modal-overlay); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: var(--card-expanded-bg); border: 1px solid var(--cyan-glow); box-shadow: 0 0 30px var(--cyan-dark);
+            width: 90%; max-width: 420px; border-radius: var(--radius-lg); padding: 24px; color-scheme: var(--color-scheme);
+        }
+        .modal-content input[type="text"], .modal-content textarea, .modal-content input[type="datetime-local"] {
+            width: 100%; background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-main); padding: 12px; border-radius: var(--radius-md); margin-bottom: 12px; font-family: inherit;
+        }
+
+        /* --- GRADE DA FROTA --- */
+        .frota-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .frota-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; max-height: 60vh; overflow-y: auto; padding-right: 5px; }
+        .frota-grid::-webkit-scrollbar { width: 6px; }
+        .frota-grid::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
+        
+        .bus-btn { background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--cyan-glow); padding: 14px 5px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 14px; cursor: pointer; transition: var(--transition); }
+        .bus-btn:hover { border-color: var(--cyan-glow); background: var(--cyan-dark); }
+        
+        .bus-del-btn { background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--red-urgent); padding: 12px 5px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 14px; cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .bus-del-btn:hover { border-color: var(--red-urgent); background: rgba(220, 38, 38, 0.1); }
+        .bus-del-btn span { font-size: 9px; font-weight: 500; opacity: 0.7; text-transform: uppercase; }
+
+        .modal-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px; }
+
+        /* --- TOAST NOTIFICATION --- */
+        #notif {
+            position: fixed; top: calc(24px + env(safe-area-inset-top)); right: 20px; padding: 14px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; color: white;
+            z-index: 3000; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transform: translateX(120vw); display: flex; align-items: center; gap: 8px;
+        }
+        .n-success { background: rgba(22, 163, 74, 0.95); border: 1px solid #16a34a; }
+        .n-error { background: rgba(220, 38, 38, 0.95); border: 1px solid #dc2626; }
+        .n-edit { background: rgba(202, 138, 4, 0.95); border: 1px solid #ca8a04; }
+        .n-delete { background: rgba(230, 106, 21, 0.95); border: 1px solid #e66a15; }
+        .n-info { background: rgba(0, 153, 170, 0.95); border: 1px solid #0099aa; }
+        .n-enter { animation: slideInRight 0.4s forwards; }
+        .n-exit { animation: slideOutLeft 0.4s forwards; }
+
+        @keyframes slideInRight { from { transform: translateX(120vw); } to { transform: translateX(0); } }
+        @keyframes slideOutLeft { from { transform: translateX(0); } to { transform: translateX(120vw); } }
+
+        @media (max-width: 600px) {
+            .main-tabs { gap: 6px; }
+            .tab-button { padding: 12px 5px; font-size: 11px; }
+            .mini-card b { font-size: 22px; }
+            .records-grid-container { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; max-height: calc(100vh - 280px); }
+            .card-trigger-btn { font-size: 16px; padding: 12px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cardBackdrop" class="card-backdrop" onclick="fecharCardExpandido()"></div>
+
+    <div id="notif"></div>
+
+    <div id="frotaModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header-flex">
+                <h3 style="color: var(--cyan-glow); margin: 0;">Selecione o Carro</h3>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Toque no número para preencher automaticamente.</p>
+            <div class="frota-grid" id="modalFrotaGrid"></div>
+            <button class="act-btn" style="width: 100%; margin-top: 15px; padding: 12px;" onclick="fecharFrotaModal(); vibrarSuave();">Voltar</button>
+        </div>
+    </div>
+
+    <div id="ocoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header-flex">
+                <h3 id="ocoTitle" style="margin: 0;">Ocorrências</h3>
+            </div>
+            <div id="ocoList" style="display: flex; flex-direction: column; gap: 8px; max-height: 45vh; overflow-y: auto; margin-bottom: 15px;"></div>
+            <button class="btn-modern" onclick="lancarOcorrencias(); vibrarSuave();">Lançar Selecionadas</button>
+            <button class="act-btn" style="width: 100%; margin-top: 10px; padding: 12px;" onclick="fecharOcoModal(); vibrarSuave();">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="restoreModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--orange-accent); margin-bottom: 16px;">Restaurar Backup</h3>
+            <button class="btn-restore-file" onclick="document.getElementById('fileImport').click()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Selecionar Arquivo do Aparelho
+            </button>
+            <input type="file" id="fileImport" style="display: none;" onchange="importarBackupArquivo(event)">
+            <div style="border-top: 1px dashed var(--panel-border); margin: 15px 0;"></div>
+            <textarea id="pasteBackupArea" rows="4" placeholder='Ou cole o texto copiado do backup aqui...'></textarea>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn-modern" style="flex: 1; margin-top: 0; border-color: var(--green-accent);" onclick="processarBackupColado(false)">Mesclar</button>
+                <button class="btn-modern" style="flex: 1; margin-top: 0; border-color: var(--red-urgent);" onclick="processarBackupColado(true)">Substituir</button>
+            </div>
+            <button class="act-btn" style="width: 100%; margin-top: 15px; padding: 12px;" onclick="fecharRestoreModal(); vibrarSuave();">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="finishModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--cyan-glow); margin-bottom: 16px;">Liberar Veículo</h3>
+            <textarea id="actionDone" placeholder="Descreva o serviço realizado..." rows="3"></textarea>
+            <button class="btn-modern" onclick="processFinish()" style="border-color: var(--green-accent);">Confirmar</button>
+            <button class="act-btn" style="width: 100%; margin-top: 10px; padding: 12px;" onclick="closeModal(); vibrarSuave();">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--cyan-glow); margin-bottom: 16px;">Editar Registro</h3>
+            <input type="text" id="editCarNumber" placeholder="Nº Carro" inputmode="numeric">
+            
+            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:6px;">Prioridade:</label>
+            <div class="priority-selector-grid" style="margin-bottom: 12px;">
+                <label class="priority-btn-label">
+                    <input type="radio" name="editPriorityRadio" value="Normal" id="editPriorityNormal" onchange="vibrarSuave()">
+                    <span class="priority-custom-btn">Normal</span>
+                </label>
+                <label class="priority-btn-label">
+                    <input type="radio" name="editPriorityRadio" value="Urgente" id="editPriorityUrgente" onchange="vibrarSuave()">
+                    <span class="priority-custom-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Urgente
+                    </span>
+                </label>
+            </div>
+
+            <input type="datetime-local" id="editRegDate">
+            <textarea id="editDefect" rows="3"></textarea>
+            <button class="btn-modern" onclick="processEdit()">Salvar</button>
+            <button class="act-btn" style="width: 100%; margin-top: 10px; padding: 12px;" onclick="closeEditModal(); vibrarSuave();">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="header-nav">
+        <h1>STATUS<span>BUS</span></h1>
+        <p>Gestão de Filmagem e Transdata</p>
+    </div>
+
+    <div class="container">
+        
+        <div class="main-tabs">
+            <div class="tab-button active" onclick="switchTab('registrar')">Registrar</div>
+            <div class="tab-button" onclick="switchTab('registros')">Registros</div>
+            <div class="tab-button" onclick="switchTab('frota')" id="tab-frota-btn">Frota (0)</div>
+        </div>
+
+        <div id="tab-registrar" class="tab-content active">
+            <div class="glass-panel">
+                <div class="input-group">
+                    <label>Nº do carro:</label>
+                    <div class="search-car-container">
+                        <input type="text" id="carNumber" placeholder="Digite para buscar..." inputmode="numeric" autocomplete="off">
+                        <button type="button" class="btn-grid-select" onclick="abrirFrotaModal(); vibrarSuave();" title="Abrir grade rápida">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                        </button>
+                    </div>
+                    <div id="suggestionsBox" class="custom-suggestions"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Defeitos Pré-cadastrados:</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+                        <button type="button" class="btn-ocorrencia film" onclick="abrirOcoModal('filmagem'); vibrarSuave();">FILMAGEM</button>
+                        <button type="button" class="btn-ocorrencia trans" onclick="abrirOcoModal('transdata'); vibrarSuave();">TRANSDATA</button>
+                    </div>
+                    <label>Defeito / Ocorrência Manual:</label>
+                    <textarea id="defectDesc" placeholder="Descreva detalhes adicionais aqui..." rows="3"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Prioridade:</label>
+                    <div class="priority-selector-grid">
+                        <label class="priority-btn-label">
+                            <input type="radio" name="priorityRadio" value="Normal" checked onchange="vibrarSuave()">
+                            <span class="priority-custom-btn">Normal</span>
+                        </label>
+                        <label class="priority-btn-label">
+                            <input type="radio" name="priorityRadio" value="Urgente" onchange="vibrarSuave()">
+                            <span class="priority-custom-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                Urgente
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-modern" onclick="saveRecord()">Registrar Entrada</button>
+            </div>
+
+            <div class="glass-panel" style="padding: 16px;">
+                <label style="margin-bottom: 10px; font-size: 13px; color: var(--cyan-glow);">Segurança e Cópia de Dados</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="act-btn" style="flex: 1; border-color: var(--cyan-glow); color: var(--cyan-glow);" onclick="exportarBackup(); vibrarSuave();">Salvar</button>
+                    <button class="act-btn" style="flex: 1; border-color: var(--orange-accent); color: var(--orange-accent);" onclick="abrirMenuRestaurar(); vibrarSuave();">Restaurar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-registros" class="tab-content">
+            <div class="metrics-row">
+                <div class="mini-card oficina-filter active" id="card-filter-pending" onclick="setFilter('pending'); vibrarSuave();">
+                    <label>Oficina</label>
+                    <b id="m-pendente">0</b>
+                </div>
+                <div class="mini-card prontos-filter" id="card-filter-done" onclick="setFilter('done'); vibrarSuave();">
+                    <label>Prontos</label>
+                    <b id="m-concluido">0</b>
+                </div>
+            </div>
+
+            <div class="search-wrapper">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="searchCar" placeholder="Buscar por número ou defeito..." inputmode="numeric">
+            </div>
+
+            <div class="records-grid-container" id="recordsList"></div>
+        </div>
+
+        <div id="tab-frota" class="tab-content">
+            <div class="glass-panel">
+                <div class="frota-section-header">
+                    <h3 style="color: var(--orange-accent); font-family: 'Orbitron', sans-serif; font-size: 16px;">Gerenciar Frota</h3>
+                    <span style="font-size: 12px; color: var(--text-muted);" id="manageFrotaCount">0 Cadastrados</span>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="novoCarroInput" placeholder="Nº do novo carro" inputmode="numeric" style="margin-bottom: 0; flex: 1; background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-main); border-radius: var(--radius-md); padding: 12px;">
+                    <button class="btn-modern" style="margin-top: 0; width: auto; padding: 0 20px; border-color: var(--green-accent);" onclick="adicionarCarro()">+ Adicionar</button>
+                </div>
+
+                <div class="frota-grid" id="mainFrotaGrid"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- FUNÇÃO DE VIBRAÇÃO HÁPTICA OTIMIZADA ---
+        let ultimaVibracao = 0;
+
+        function vibrarSuave(ms = 30) {
+            if ("vibrate" in navigator) {
+                const agora = Date.now();
+                
+                // Impede que a vibração seja chamada várias vezes em menos de 100ms (evita lag)
+                if (agora - ultimaVibracao < 100) return;
+                ultimaVibracao = agora;
+
+                // O setTimeout joga o acionamento do hardware para o final da fila de processamento,
+                // garantindo que as animações (abrir modais, trocar abas) rodem lisas primeiro.
+                setTimeout(() => {
+                    try {
+                        navigator.vibrate(ms);
+                    } catch (e) {
+                        // Ignora erros caso o navegador bloqueie a vibração
+                    }
+                }, 15);
+            }
+        }
+
+        const frotaPadrao = [
+            '2186', '2188', '2221', '2222', '2224', '2225', '2226', '2227', '2229', '2230',
+            '2231', '2232', '2233', '2234', '2242', '2243', '2244', '2245', '2246', '2247',
+            '2248', '2249', '2250', '2251', '2252', '2262', '2263', '2264', '2266', '2267',
+            '2268', '2269', '2270', '2271', '2272', '2273', '2274', '2275', '2276', '2277',
+            '2278', '2279', '2280', '2281', '2301', '2302', '2311', '2312', '2401', '2408',
+            '2409', '2410', '2411', '2800', '2801', '2802', '2803', '2804', '2805', '2806',
+            '2807', '2808', '2809'
+        ];
+        
+        let bancoDeFrota = JSON.parse(localStorage.getItem('statusbus_frota')) || frotaPadrao;
+
+        const bancoFilmagem = [
+            "DHE", "Câmera inoperante", "DVR não grava / Sem filmagem", "DVR falhando",
+            "Câmera mau posicionada ou falhando", "Lente da câmera suja ou embaçada",
+            "Chicote / Cabeamento rompido", "Outros"
+        ];
+
+        const bancoTransdata = [
+            "Leitora", "Validador", "Recolhedor", "Catraca", "Transdata desligado",
+            "Falha de Coleta", "Erro de GPS / Localização", "Chicote rompido", 
+            "Botão geral", "Outros"
+        ];
+
+        let records = JSON.parse(localStorage.getItem('statusbus_db')) || [];
+        let activeIndex = null;
+        let editIndex = null;
+        let currentFilter = 'pending'; 
+        let notifTimeout1, notifTimeout2;
+
+        /* --- CONTROLADOR DE NAVEGAÇÃO DE ABAS --- */
+        function switchTab(tabName) {
+            vibrarSuave();
+            
+            // Limpa a busca ao trocar de aba para evitar listas vazias inesperadas
+            if (tabName !== 'registros') {
+                document.getElementById('searchCar').value = '';
+            }
+
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            if (tabName === 'registros') {
+                document.body.classList.add('lock-scroll');
+            } else {
+                document.body.classList.remove('lock-scroll');
+            }
+
+            const event = window.event;
+            if(event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    if(btn.innerText.toLowerCase().includes(tabName)) btn.classList.add('active');
+                });
+            }
+
+            if(tabName === 'registros') renderList();
+            if(tabName === 'frota') renderGerenciarFrota();
+        }
+
+        /* --- GERENCIAMENTO DE FROTA --- */
+        function renderGerenciarFrota() {
+            const grid = document.getElementById('mainFrotaGrid');
+            grid.innerHTML = '';
+            document.getElementById('manageFrotaCount').innerText = `${bancoDeFrota.length} Cadastrados`;
+            document.getElementById('tab-frota-btn').innerText = `Frota (${bancoDeFrota.length})`;
+            
+            bancoDeFrota.forEach(num => {
+                const btn = document.createElement('div'); 
+                btn.className = 'bus-del-btn'; 
+                btn.innerHTML = `${num} <span>Remover</span>`;
+                btn.onclick = () => removerCarro(num); 
+                grid.appendChild(btn);
+            });
+        }
+
+        function adicionarCarro() {
+            vibrarSuave();
+            const input = document.getElementById('novoCarroInput');
+            const num = input.value.trim();
+            if(!num) return notify('Digite o número do carro', 'error');
+            if(bancoDeFrota.includes(num)) return notify('Carro já cadastrado!', 'error');
+            
+            bancoDeFrota.push(num);
+            bancoDeFrota.sort((a, b) => a.localeCompare(b, undefined, {numeric: true})); 
+            localStorage.setItem('statusbus_frota', JSON.stringify(bancoDeFrota));
+            
+            input.value = '';
+            notify('Carro adicionado!', 'success');
+            renderGerenciarFrota();
+            atualizarGradesModais(); 
+        }
+
+        function removerCarro(num) {
+            vibrarSuave();
+            if(confirm(`Tem certeza que deseja remover o carro ${num}?`)) {
+                bancoDeFrota = bancoDeFrota.filter(c => c !== num);
+                localStorage.setItem('statusbus_frota', JSON.stringify(bancoDeFrota));
+                notify('Carro removido!', 'delete');
+                renderGerenciarFrota();
+                atualizarGradesModais(); 
+            }
+        }
+
+        function atualizarGradesModais() {
+            document.getElementById('tab-frota-btn').innerText = `Frota (${bancoDeFrota.length})`;
+            const gridModal = document.getElementById('modalFrotaGrid');
+            if(gridModal) {
+                gridModal.innerHTML = '';
+                bancoDeFrota.forEach(num => {
+                    const btn = document.createElement('div'); btn.className = 'bus-btn'; btn.innerText = num;
+                    btn.onclick = () => selecionarOnibus(num); gridModal.appendChild(btn);
+                });
+            }
+        }
+
+        /* --- SELEÇÃO DE DEFEITOS MODAIS --- */
+        function abrirOcoModal(tipo) {
+            const listContainer = document.getElementById('ocoList');
+            const title = document.getElementById('ocoTitle');
+            listContainer.innerHTML = '';
+            
+            let dados = [];
+            if(tipo === 'filmagem') {
+                title.innerText = 'Filmagem';
+                title.style.color = 'var(--cyan-glow)';
+                dados = bancoFilmagem;
+            } else {
+                title.innerText = 'Transdata';
+                title.style.color = 'var(--orange-accent)';
+                dados = bancoTransdata;
+            }
+
+            dados.forEach(def => {
+                const label = document.createElement('label'); label.className = 'oco-label';
+                const chk = document.createElement('input'); chk.type = 'checkbox'; chk.value = def; chk.className = 'oco-checkbox';
+                chk.onchange = () => vibrarSuave(20);
+                label.appendChild(chk); label.appendChild(document.createTextNode(def));
+                listContainer.appendChild(label);
+            });
+            document.getElementById('ocoModal').style.display = 'flex';
+        }
+
+        function fecharOcoModal() { document.getElementById('ocoModal').style.display = 'none'; }
+        
+        function lancarOcorrencias() {
+            const selecionados = document.querySelectorAll('.oco-checkbox:checked');
+            if(selecionados.length === 0) return fecharOcoModal();
+            const textarea = document.getElementById('defectDesc');
+            let textoAtual = textarea.value.trim();
+            selecionados.forEach(chk => {
+                if (textoAtual === '') { textoAtual = "[ " + chk.value + " ]"; } else { textoAtual += "\n[ " + chk.value + " ]"; }
+            });
+            textarea.value = textoAtual; fecharOcoModal(); notify("Ocorrências lançadas!", "info"); textarea.focus();
+        }
+
+        /* --- AUTOCOMPLETE DE BUSCA NO FORMULÁRIO --- */
+        const inputCarro = document.getElementById('carNumber');
+        const boxSugestoes = document.getElementById('suggestionsBox');
+
+        inputCarro.addEventListener('input', () => {
+            const digitado = inputCarro.value.trim();
+            boxSugestoes.innerHTML = '';
+
+            if (digitado.length > 0) {
+                const filtrados = bancoDeFrota.filter(num => num.includes(digitado));
+
+                if (filtrados.length > 0) {
+                    filtrados.forEach(num => {
+                        const item = document.createElement('div');
+                        item.className = 'suggestion-item';
+                        item.innerText = num;
+                        item.onclick = () => {
+                            inputCarro.value = num;
+                            boxSugestoes.style.display = 'none';
+                            vibrarSuave();
+                            notify(`Carro ${num} selecionado`, 'info');
+                        };
+                        boxSugestoes.appendChild(item);
+                    });
+                    boxSugestoes.style.display = 'block';
+                } else {
+                    boxSugestoes.style.display = 'none';
+                }
+            } else {
+                boxSugestoes.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target !== inputCarro && e.target !== boxSugestoes) {
+                boxSugestoes.style.display = 'none';
+            }
+        });
+
+        function abrirFrotaModal() { document.getElementById('frotaModal').style.display = 'flex'; }
+        function fecharFrotaModal() { document.getElementById('frotaModal').style.display = 'none'; }
+        
+        function selecionarOnibus(num) { 
+            vibrarSuave();
+            document.getElementById('carNumber').value = num; 
+            boxSugestoes.style.display = 'none';
+            fecharFrotaModal(); 
+            notify(`Carro ${num} selecionado`, 'info'); 
+        }
+
+        /* --- TOAST NOTIFICATION --- */
+        function notify(msg, type = 'success') {
+            const t = document.getElementById('notif');
+            clearTimeout(notifTimeout1); clearTimeout(notifTimeout2);
+            t.className = ''; t.innerText = msg; t.classList.add(`n-${type}`, 'n-enter');
+            notifTimeout1 = setTimeout(() => {
+                t.classList.replace('n-enter', 'n-exit');
+                notifTimeout2 = setTimeout(() => { t.className = ''; }, 400);
+            }, 2600);
+        }
+
+        function ptToInput(ptStr) { try { const [data, hora] = ptStr.split(', '); const [d, m, y] = data.split('/'); return `20${y}-${m}-${d}T${hora}`; } catch(e) { return ""; } }
+        function inputToPt(val) { const dt = new Date(val); return dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+        
+        function setFilter(f) { 
+            currentFilter = f; 
+            document.getElementById('card-filter-pending').classList.toggle('active', f === 'pending');
+            document.getElementById('card-filter-done').classList.toggle('active', f === 'done');
+            renderList(); 
+        }
+
+        /* --- CONTROLE DE JANELA FLUTUANTE (CARDS) --- */
+        function toggleCardExpand(cardElement) {
+            vibrarSuave(20);
+            const isExpanded = cardElement.classList.contains('expanded');
+            
+            fecharCardExpandido();
+
+            if (!isExpanded) {
+                cardElement.classList.add('expanded');
+                document.getElementById('cardBackdrop').classList.add('active');
+            }
+        }
+
+        function fecharCardExpandido() {
+            document.querySelectorAll('.list-item-card').forEach(c => c.classList.remove('expanded'));
+            const backdrop = document.getElementById('cardBackdrop');
+            if(backdrop) backdrop.classList.remove('active');
+        }
+
+        /* --- RENDERIZADOR DOS CARDS EM FORMATO GRADE --- */
+        function renderList() {
+            fecharCardExpandido(); // Garante que o fundo escuro suma ao recarregar a lista
+            
+            const query = document.getElementById('searchCar').value.toLowerCase().trim();
+            const container = document.getElementById('recordsList');
+            if(!container) return;
+            container.innerHTML = '';
+
+            let filtered = records.map((r, i) => ({ ...r, originalIndex: i }));
+            
+            if (currentFilter === 'pending') filtered = filtered.filter(r => !r.confirmedDate);
+            if (currentFilter === 'done') filtered = filtered.filter(r => r.confirmedDate);
+            
+            if (query) {
+                filtered = filtered.filter(r => 
+                    r.car.includes(query) || 
+                    r.defect.toLowerCase().includes(query) ||
+                    (r.actionDone && r.actionDone.toLowerCase().includes(query))
+                );
+            }
+
+            if (filtered.length === 0) { 
+                container.innerHTML = `<div style="text-align:center; padding: 30px; color: var(--text-muted); font-size:13px; grid-column: 1/-1;">Nenhum registro nesta categoria.</div>`; 
+                atualizarContadores();
+                return;
+            }
+
+            filtered.forEach(entry => {
+                const card = document.createElement('div');
+                const isUrgent = entry.priority.includes('Urgente');
+                
+                let statusClass = entry.confirmedDate ? 'completed-item' : 'pending-item';
+                if(isUrgent && !entry.confirmedDate) statusClass = 'urgent-item';
+                
+                let setorClass = '';
+                if (entry.confirmedDate) {
+                    const defectLower = entry.defect.toLowerCase();
+                    const ehFilmagem = bancoFilmagem.some(item => defectLower.includes(item.toLowerCase())) || defectLower.includes('film');
+                    const ehTransdata = bancoTransdata.some(item => defectLower.includes(item.toLowerCase())) || defectLower.includes('trans');
+                    
+                    if (ehFilmagem) { setorClass = 'completed-film'; } 
+                    else if (ehTransdata) { setorClass = 'completed-trans'; }
+                }
+
+                card.className = `list-item-card ${statusClass} ${setorClass}`;
+                
+                let miniBadgeHTML = entry.confirmedDate ? "Pronto" : "Oficina";
+                if(isUrgent && !entry.confirmedDate) {
+                    miniBadgeHTML = `
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Urgente
+                    `;
+                } else if (entry.confirmedDate && setorClass === 'completed-film') {
+                    miniBadgeHTML = "Filmagem";
+                } else if (entry.confirmedDate && setorClass === 'completed-trans') {
+                    miniBadgeHTML = "Transdata";
+                }
+
+                card.innerHTML = `
+                    <button type="button" class="card-trigger-btn" onclick="toggleCardExpand(this.parentElement)">
+                        <div>${entry.car}</div>
+                        <span class="mini-badge">${miniBadgeHTML}</span>
+                    </button>
+                    
+                    <div class="card-body-content">
+                        <div class="card-details-row">
+                            <span><b>Registrado:</b> ${entry.regDate}</span>
+                            <span><b>Prioridade:</b> ${entry.priority}</span>
+                        </div>
+                        
+                        <div class="card-defect-box">${entry.defect}</div>
+                        
+                        ${entry.actionDone ? `
+                            <div class="service-done">
+                                <b>Ação Realizada:</b> ${entry.actionDone}<br>
+                                <span style="font-size:11px; display:inline-block; margin-top:4px;">Liberado em: ${entry.confirmedDate}</span>
+                            </div>` : ''}
+                        
+                        <div class="actions">
+                            ${!entry.confirmedDate ? `<button class="act-btn finish" onclick="openFinishModal(${entry.originalIndex}); window.event.stopPropagation(); vibrarSuave();">Liberar</button>` : ''}
+                            <button class="act-btn" onclick="openEditModal(${entry.originalIndex}); window.event.stopPropagation(); vibrarSuave();">Editar</button>
+                            <button class="act-btn del" onclick="deleteRecord(${entry.originalIndex}); window.event.stopPropagation(); vibrarSuave();">Excluir</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            atualizarContadores();
+            localStorage.setItem('statusbus_db', JSON.stringify(records));
+        }
+
+        function atualizarContadores() {
+            document.getElementById('m-pendente').innerText = records.filter(r => !r.confirmedDate).length;
+            document.getElementById('m-concluido').innerText = records.filter(r => r.confirmedDate).length;
+        }
+
+        /* --- OPERAÇÕES DOS REGISTROS --- */
+        function saveRecord() {
+            vibrarSuave(100);
+            const car = document.getElementById('carNumber').value.trim();
+            const def = document.getElementById('defectDesc').value.trim();
+            if(!car || !def) return notify("Preencha o carro e o defeito!", "error");
+            
+            const prioridadeSelecionada = document.querySelector('input[name="priorityRadio"]:checked').value;
+            
+            const dataHoraAtual = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+            records.unshift({ car, defect: def, priority: prioridadeSelecionada, regDate: dataHoraAtual, confirmedDate: null });
+
+            document.getElementById('carNumber').value = ''; 
+            document.getElementById('defectDesc').value = '';
+            document.querySelector('input[name="priorityRadio"][value="Normal"]').checked = true;
+            document.getElementById('searchCar').value = ''; // Limpa a busca
+            
+            atualizarContadores();
+            notify("Entrada Registrada!", "success");
+            switchTab('registros'); 
+        }
+
+        function openFinishModal(i) { activeIndex = i; document.getElementById('actionDone').value = ''; document.getElementById('finishModal').style.display='flex'; }
+        function closeModal() { document.getElementById('finishModal').style.display='none'; }
+        
+        function processFinish() {
+            vibrarSuave(100);
+            const act = document.getElementById('actionDone').value.trim();
+            if(!act) return notify("Descreva o serviço realizado!", "error");
+            records[activeIndex].confirmedDate = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+            records[activeIndex].actionDone = act;
+            closeModal(); renderList(); notify("Veículo Liberado!", "success");
+        }
+
+        function openEditModal(i) {
+            editIndex = i; const rec = records[i];
+            document.getElementById('editCarNumber').value = rec.car; 
+            document.getElementById('editDefect').value = rec.defect; 
+            document.getElementById('editRegDate').value = ptToInput(rec.regDate);
+            
+            if (rec.priority === 'Urgente') { document.getElementById('editPriorityUrgente').checked = true; } 
+            else { document.getElementById('editPriorityNormal').checked = true; }
+            
+            document.getElementById('editModal').style.display='flex';
+        }
+        function closeEditModal() { document.getElementById('editModal').style.display='none'; }
+        
+        function processEdit() {
+            vibrarSuave();
+            const newDateVal = document.getElementById('editRegDate').value;
+            const editPrioridadeSelecionada = document.querySelector('input[name="editPriorityRadio"]:checked').value;
+            
+            records[editIndex].car = document.getElementById('editCarNumber').value; 
+            records[editIndex].priority = editPrioridadeSelecionada;
+            records[editIndex].defect = document.getElementById('editDefect').value;
+            
+            if(newDateVal) records[editIndex].regDate = inputToPt(newDateVal);
+            closeEditModal(); renderList(); notify("Registro Atualizado!", "edit");
+        }
+
+        function deleteRecord(i) { 
+            if(confirm("Confirmar exclusão definitiva?")) { 
+                vibrarSuave([50, 50, 50]);
+                records.splice(i, 1); renderList(); notify("Excluído!", "delete"); 
+            } 
+        }
+
+        /* --- PROCEDIMENTOS DE BACKUP --- */
+
+        function abrirMenuRestaurar() { document.getElementById('pasteBackupArea').value = ''; document.getElementById('restoreModal').style.display = 'flex'; }
+        function fecharRestoreModal() { document.getElementById('restoreModal').style.display = 'none'; }
+        function extrairJson(texto) { const match = texto.match(/\[[\s\S]*\]/); return match ? match[0] : texto; }
+        
+        function parseDateForSort(ptStr) {
+            try {
+                let parts = ptStr.replace(',', '').split(' ');
+                let [d, m, y] = parts[0].split('/');
+                let time = parts[1];
+                if (y.length === 2) y = '20' + y;
+                return new Date(`${y}-${m}-${d}T${time}`).getTime();
+            } catch(e) { return 0; }
+        }
+
+        function processarRestore(importedData, substituirTudo) {
+            vibrarSuave(100);
+            if (!Array.isArray(importedData)) return notify("Formato inválido.", "error");
+
+            if (substituirTudo) {
+                if(!confirm("Tem certeza que deseja APAGAR os registros atuais?")) return;
+                records = importedData;
+                notify("Backup Carregado!", "success");
+            } else {
+                let adicionados = 0;
+                importedData.forEach(importado => {
+                    const jaExiste = records.some(r => r.car === importado.car && r.regDate === importado.regDate && r.defect === importado.defect);
+                    if(!jaExiste) { records.push(importado); adicionados++; }
+                });
+                records.sort((a, b) => parseDateForSort(b.regDate) - parseDateForSort(a.regDate));
+                notify(`Mesclado! +${adicionados} itens.`, "success");
+            }
+
+            document.getElementById('searchCar').value = '';
+            localStorage.setItem('statusbus_db', JSON.stringify(records));
+            renderList(); fecharRestoreModal();
+        }
+
+        function processarBackupColado(substituirTudo) {
+            const texto = document.getElementById('pasteBackupArea').value.trim();
+            if (!texto) return notify("Cole os dados primeiro!", "error");
+            try {
+                const jsonLimpo = extrairJson(texto);
+                processarRestore(JSON.parse(jsonLimpo), substituirTudo);
+            } catch (err) { notify("Texto inválido.", "error"); }
+        }
+
+        function exportarBackup() {
+            if (records.length === 0) return notify("Sem dados para exportar.", "error");
+            try {
+                const dataStr = JSON.stringify(records, null, 2); 
+                const blob = new Blob([dataStr], { type: "text/plain;charset=utf-8" });
+                const url = URL.createObjectURL(blob); const dataHoje = new Date().toISOString().slice(0, 10);
+                const a = document.createElement("a"); a.href = url; a.download = `statusbus_backup_${dataHoje}.txt`; a.click();
+                URL.revokeObjectURL(url); notify("Arquivo salvo!", "success");
+            } catch (err) { notify("Erro ao gerar arquivo.", "error"); }
+        }
+
+        function importarBackupArquivo(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonLimpo = extrairJson(e.target.result);
+                    const substituir = confirm("Pressione OK para SUBSTITUIR tudo.\n\nCancelar para MESCLAR com o histórico existente.");
+                    processarRestore(JSON.parse(jsonLimpo), substituir);
+                } catch (err) { notify("Erro no arquivo.", "error"); }
+            };
+            reader.readAsText(file); event.target.value = "";
+        }
+
+        /* --- INICIALIZACAO --- */
+        document.getElementById('searchCar').oninput = renderList;
+        atualizarGradesModais();
+        atualizarContadores();
+    </script>
+    
+    <script>
+        // Criação e Injeção do Manifest Dinâmico para manter como um arquivo HTML único
+        const manifest = {
+            "name": "StatusBus Pro",
+            "short_name": "StatusBus",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#f0f4f9",
+            "theme_color": "#0099aa",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230099aa'%3E%3Cpath d='M4 16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v10zm3.5-6H11v4.5h2V10h3.5V8H7.5v2z'/%3E%3C/svg%3E",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml"
+                }
+            ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.querySelector('head').insertAdjacentHTML('beforeend', `<link rel="manifest" href="${manifestURL}">`);
+
+        // Registro de Service Worker inline simples
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', (e) => { self.skipWaiting(); });
+                self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+                self.addEventListener('fetch', (e) => { }); // Minimal fetch listener required for PWA installation
+            `;
+            const swBlob = new Blob([swCode], {type: 'application/javascript'});
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(err => console.log('SW registration failed:', err));
+        }
+    </script>
+</body>
+</html>
